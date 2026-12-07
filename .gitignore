@@ -53,3 +53,8 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+# IriumXE specific .gitignore
+EBOOT.PBP
+IriumXE.elf
+IriumXE.prx
