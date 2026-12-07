@@ -1,0 +1,47 @@
+name: Build IriumXE (PSP)
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: pspdev/pspdev:latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compile EBOOT.PBP
+        run: make clean && make
+
+      - name: Package release archive
+        run: |
+          apk add --no-cache zip
+          mkdir -p release/PSP/GAME/IriumXE
+          cp EBOOT.PBP release/PSP/GAME/IriumXE/
+          cd release
+          zip -r ../IriumXE-PSP.zip PSP
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: IriumXE-PSP
+          path: IriumXE-PSP.zip
+
+      - name: Create GitHub Release (on version tags)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: IriumXE-PSP.zip
